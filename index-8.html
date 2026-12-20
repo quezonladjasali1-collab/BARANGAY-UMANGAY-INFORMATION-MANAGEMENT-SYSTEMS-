@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barangay Umangay IMS</title>
+<style>
+:root{--g:#1b5e3a;--g2:#2e7d52;--bg:#f2f5f3;--card:#fff;--tx:#1d2a22;--mut:#6b7a70;--bd:#dfe6e1;--red:#b3261e;--amb:#b26a00}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px}
+button,input,select,textarea{font:inherit}
+.btn{background:var(--g);color:#fff;border:0;padding:9px 14px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--g2)}
+.btn.ghost{background:#fff;color:var(--g);border:1px solid var(--g)}
+.btn.danger{background:var(--red)}
+.btn.sm{padding:5px 9px;font-size:13px}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:#fff;margin-top:4px}
+label{display:block;font-size:13px;color:var(--mut)}
+/* login */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,#1b5e3a,#0f3a24)}
+.login{background:#fff;border-radius:14px;padding:28px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.login h1{font-size:20px;margin:0 0 4px;color:var(--g)}
+.login p{margin:0 0 18px;color:var(--mut);font-size:13px}
+.login label{margin-bottom:12px}
+.err{color:var(--red);font-size:13px;min-height:18px;margin:4px 0 8px}
+.pwrow{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-bottom:12px}
+.pwrow input{width:auto;margin:0}
+/* layout */
+.top{background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;position:sticky;top:0;z-index:20}
+.top h2{margin:0;font-size:16px;flex:1}
+.top .menu{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;display:none}
+.side{position:fixed;top:48px;left:0;bottom:0;width:220px;background:#fff;border-right:1px solid var(--bd);overflow:auto;padding:8px;z-index:15}
+.side a{display:block;padding:10px 12px;border-radius:8px;color:var(--tx);text-decoration:none;cursor:pointer;margin-bottom:2px}
+.side a.on,.side a:hover{background:#e4f1ea;color:var(--g);font-weight:600}
+.main{margin-left:220px;padding:16px;max-width:1200px}
+@media(max-width:800px){.top .menu{display:block}.side{transform:translateX(-100%);transition:.2s}.side.open{transform:none;box-shadow:0 0 30px rgba(0,0,0,.3)}.main{margin-left:0}}
+h3.pt{margin:0 0 12px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:26px;color:var(--g)}
+.stat span{font-size:12px;color:var(--mut)}
+.bars .r{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.bars .r i{width:90px;font-style:normal;color:var(--mut)}
+.bars .r div{height:14px;background:var(--g2);border-radius:4px;min-width:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tools input,.tools select{width:auto;flex:1;min-width:140px;margin:0}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{background:#eef4f0;font-size:12px;text-transform:uppercase;color:var(--mut)}
+td.act{white-space:nowrap}
+td.act .btn{margin-right:4px}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#e4f1ea;color:var(--g)}
+.tag.p{background:#fff1d6;color:var(--amb)}
+.tag.r{background:#fde4e2;color:var(--red)}
+.empty{padding:24px;text-align:center;color:var(--mut)}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:50}
+.modal{background:#fff;border-radius:12px;padding:18px;width:100%;max-width:640px;margin:auto}
+.modal h3{margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .wide{grid-column:1/-1}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:99}
+/* certificate */
+.cert{font-family:"Times New Roman",serif;color:#000;padding:30px 40px;border:2px double #000;background:#fff;line-height:1.7}
+.cert .hd{text-align:center;line-height:1.3}
+.cert h1{text-align:center;font-size:22px;margin:22px 0 18px;letter-spacing:1px;text-decoration:underline}
+.cert p{text-align:justify;text-indent:40px;font-size:16px}
+.cert .sg{margin-top:50px;text-align:right}
+.cert .sg b{display:block;text-transform:uppercase;border-top:1px solid #000;display:inline-block;padding-top:2px;min-width:220px;text-align:center}
+.cert .ft{margin-top:30px;font-size:12px;line-height:1.4}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}.cert{border:2px double #000}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="printArea"></div>
+<div id="toast"></div>
+
+<script>
+/* ============ Utilities ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const today = () => new Date().toISOString().slice(0, 10);
+const fmt = d => d ? new Date(d + (String(d).length === 10 ? 'T00:00:00' : '')).toLocaleDateString('en-PH', {year:'numeric', month:'long', day:'numeric'}) : '';
+const pad = (n, l = 4) => String(n).padStart(l, '0');
+function hash(s){ let h = 5381; s = 'umg' + s; for (let i = 0; i < s.length; i++) h = ((h * 33) + s.charCodeAt(i)) % 4294967291; return 'h' + h; }
+const clean = v => String(v || '').replace(/[\s\u200b-\u200d\ufeff]/g, '');
+function age(b){ if (!b) return ''; const d = new Date(b), n = new Date(); let a = n.getFullYear() - d.getFullYear(); const m = n.getMonth() - d.getMonth(); if (m < 0 || (m === 0 && n.getDate() < d.getDate())) a--; return a; }
+function toast(t){ const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2500); }
+
+/* ============ Database (localStorage) ============ */
+const KEY = 'umangay_ims_v3';
+function seed(){
+  const pos = ['Punong Barangay','Barangay Kagawad 1','Barangay Kagawad 2','Barangay Kagawad 3','Barangay Kagawad 4','Barangay Kagawad 5','Barangay Kagawad 6','Barangay Kagawad 7','SK Chairperson','Barangay Secretary','Barangay Treasurer'];
+  return {
+    users: [
+      {id: uid(), username: 'admin', name: 'Administrator', role: 'admin', pw: hash('admin123')},
+      {id: uid(), username: 'staff', name: 'Barangay Staff', role: 'staff', pw: hash('staff123')}
+    ],
+    residents: [], households: [], certs: [], blotter: [],
+    officials: pos.map(p => ({id: uid(), position: p, name: '', term: '', contact: ''})),
+    settings: {barangay: 'Umangay', municipality: 'Patikul', province: 'Sulu', puroks: 'Purok 1, Purok 2, Purok 3, Purok 4, Purok 5', fee: '50'},
+    seq: {res: 0, hh: 0, cert: 0, blot: 0}
+  };
+}
+function load(){ try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.users) return d; } catch(e){} return seed(); }
+let db = load();
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+const puroks = () => db.settings.puroks.split(',').map(s => s.trim()).filter(Boolean);
+function logAct(){}
+
+/* ============ Session / Login ============ */
+let user = null;
+try { const sid = sessionStorage.getItem('umg_user'); if (sid) user = db.users.find(u => u.id === sid) || null; } catch(e){}
+let fails = 0, lockUntil = 0;
+const state = {view: 'dashboard', q: '', f1: '', f2: ''};
+
+function loginView(){
+  return `<div class="login-wrap"><form class="login" id="lf">
+    <h1>Barangay Umangay</h1><p>Information Management System<br>Patikul, Sulu</p>
+    <label>Username<input id="lu" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus></label>
+    <label>Password<input id="lp" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+    <div class="pwrow"><input type="checkbox" id="sp" onchange="$('#lp').type=this.checked?'text':'password'"><label for="sp" style="margin:0">Show password</label></div>
+    <div class="err" id="le"></div>
+    <button class="btn" style="width:100%">Log in</button>
+    <p style="margin-top:14px;font-size:12px">First use: admin / admin123 — change it after logging in.<br><a href="#" onclick="resetAccts();return false" style="color:var(--g)">Forgot password? Reset accounts</a></p>
+  </form></div>`;
+}
+function doLogin(e){
+  e.preventDefault();
+  const now = Date.now();
+  if (now < lockUntil){ $('#le').textContent = 'Too many attempts. Wait ' + Math.ceil((lockUntil - now) / 1000) + 's.'; return; }
+  const un = clean($('#lu').value).toLowerCase(), pw = clean($('#lp').value);
+  const u = db.users.find(x => x.username.toLowerCase() === un);
+  if (u && u.pw === hash(pw)){
+    user = u; fails = 0; try { sessionStorage.setItem('umg_user', u.id); } catch(e){}
+    logAct('Logged in'); state.view = 'dashboard'; render();
+  } else {
+    fails++; if (fails >= 5){ lockUntil = now + 30000; fails = 0; }
+    $('#le').textContent = !u ? 'Username not found: "' + un + '"' : 'Wrong password (' + pw.length + ' characters typed).';
+  }
+}
+function resetAccts(){
+  if (prompt('This resets admin and staff to their default passwords (admin123 / staff123). Records are kept.\nType RESET to continue') !== 'RESET') return;
+  db.users = seed().users; fails = 0; lockUntil = 0; save(); $('#le').textContent = 'Accounts reset. Log in with admin / admin123.';
+}
+function logout(){ logAct('Logged out'); user = null; try { sessionStorage.removeItem('umg_user'); } catch(e){} render(); }
+function changePw(){
+  openForm('Change my password', [
+    {key:'old', label:'Current password', type:'password', req:1, wide:1},
+    {key:'n1', label:'New password (min 6 chars)', type:'password', req:1, wide:1},
+    {key:'n2', label:'Confirm new password', type:'password', req:1, wide:1}
+  ], {}, o => {
+    if (user.pw !== hash(clean(o.old))) return toast('Current password is wrong');
+    if (o.n1.length < 6) return toast('Password too short');
+    if (o.n1 !== o.n2) return toast('Passwords do not match');
+    user.pw = hash(clean(o.n1)); save(); logAct('Changed own password'); toast('Password changed');
+  });
+}
+
+/* ============ Layout ============ */
+const NAV = [
+  ['dashboard','Dashboard'],['residents','Residents'],['households','Households'],['certificates','Certificates'],
+  ['blotter','Blotter'],['officials','Officials'],['settings','Settings','admin']
+];
+function render(){
+  if (!user){ $('#app').innerHTML = loginView(); $('#lf').onsubmit = doLogin; return; }
+  const nav = NAV.filter(n => !n[2] || n[2] === user.role).map(n => `<a class="${state.view === n[0] ? 'on' : ''}" onclick="go('${n[0]}')">${n[1]}</a>`).join('');
+  $('#app').innerHTML = `<div class="top"><button class="menu" onclick="$('.side').classList.toggle('open')">☰</button>
+    <h2>Brgy. ${esc(db.settings.barangay)} IMS</h2><small>${esc(user.name)} (${user.role})</small>
+    <button class="btn ghost sm" onclick="changePw()">Password</button><button class="btn ghost sm" onclick="logout()">Log out</button></div>
+    <div class="side">${nav}</div><div class="main" id="main"></div>`;
+  V[state.view]();
+}
+function go(v){ state.view = v; state.q = ''; state.f1 = ''; state.f2 = ''; render(); }
+function setMain(html){ $('#main').innerHTML = html; }
+
+/* ============ Generic helpers ============ */
+function closeModal(){ $('#modal').innerHTML = ''; }
+function openForm(title, fields, vals, onSave){
+  const inputs = fields.map(f => {
+    const v = vals[f.key] ?? ''; let el;
+    if (f.type === 'select'){
+      const opts = typeof f.options === 'function' ? f.options() : f.options;
+      el = `<select name="${f.key}" ${f.req ? 'required' : ''}>${opts.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(lab)}</option>`; }).join('')}</select>`;
+    } else if (f.type === 'textarea'){
+      el = `<textarea name="${f.key}" rows="3" ${f.req ? 'required' : ''}>${esc(v)}</textarea>`;
+    } else {
+      el = `<input name="${f.key}" type="${f.type || 'text'}" value="${f.type === 'password' ? '' : esc(v)}" ${f.req ? 'required' : ''}>`;
+    }
+    return `<label class="${f.wide ? 'wide' : ''}">${esc(f.label)}${f.req ? ' *' : ''}${el}</label>`;
+  }).join('');
+  $('#modal').innerHTML = `<div class="modal-bg"><form class="modal"><h3>${esc(title)}</h3><div class="grid">${inputs}</div>
+    <div class="actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Save</button></div></form></div>`;
+  const form = $('#modal form');
+  form.onsubmit = e => { e.preventDefault(); const o = {}; fields.forEach(f => o[f.key] = form.elements[f.key].value.trim()); const r = onSave(o); if (r !== false) closeModal(); };
+}
+function table(heads, rows){
+  if (!rows.length) return '<div class="empty">No records found.</div>';
+  return `<div class="tw"><table><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td${/class="btn/.test(c) ? ' class="act"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+const isAdmin = () => user && user.role === 'admin';
+function del(coll, id, label){
+  if (!confirm('Delete ' + label + '? This cannot be undone.')) return;
+  db[coll] = db[coll].filter(x => x.id !== id); save(); logAct('Deleted ' + coll + ': ' + label); toast('Deleted'); render();
+}
+const match = (q, ...vals) => !q || vals.join(' ').toLowerCase().includes(q.toLowerCase());
+const fullName = r => r ? [r.first, r.middle, r.last, r.suffix].filter(Boolean).join(' ') : '';
+const listName = r => r ? `${r.last}, ${r.first}${r.middle ? ' ' + r.middle[0] + '.' : ''}${r.suffix ? ' ' + r.suffix : ''}` : '';
+const resById = id => db.residents.find(r => r.id === id);
+const hhLabel = h => h ? `${h.code} – ${h.head ? listName(resById(h.head)) : 'No head'} (${h.purok})` : '';
+let draw = () => {};
+function shell(title, addBtn, tools, listFn){
+  setMain(`<h3 class="pt">${title}</h3><div class="tools">${tools}${addBtn || ''}</div><div class="card" style="padding:0" id="tbl"></div>`);
+  draw = () => $('#tbl').innerHTML = listFn(); draw();
+}
+const sb = () => `<input placeholder="Search…" value="${esc(state.q)}" oninput="state.q=this.value;draw()">`;
+const purokSel = () => `<select onchange="state.f1=this.value;draw()"><option value="">All puroks</option>${puroks().map(p => `<option ${state.f1 === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>`;
+
+/* ============ Views ============ */
+const V = {};
+
+/* ---- Dashboard ---- */
+V.dashboard = function(){
+  const R = db.residents, a = r => age(r.birth);
+  const c = (fn) => R.filter(fn).length;
+  const monthStart = today().slice(0, 7);
+  const bars = (title, data) => { const max = Math.max(1, ...data.map(d => d[1])); return `<div class="card bars"><b>${title}</b>${data.map(d => `<div class="r"><i>${esc(d[0])}</i><div style="width:${d[1] / max * 60}%"></div> ${d[1]}</div>`).join('')}</div>`; };
+  setMain(`<h3 class="pt">Dashboard</h3><div class="stats">
+    <div class="stat"><b>${R.length}</b><span>Residents</span></div>
+    <div class="stat"><b>${db.households.length}</b><span>Households</span></div>
+    <div class="stat"><b>${c(r => r.sex === 'Male')}</b><span>Male</span></div>
+    <div class="stat"><b>${c(r => r.sex === 'Female')}</b><span>Female</span></div>
+    <div class="stat"><b>${c(r => a(r) !== '' && a(r) >= 60)}</b><span>Senior citizens (60+)</span></div>
+    <div class="stat"><b>${c(r => r.voter === 'Yes')}</b><span>Registered voters</span></div>
+    <div class="stat"><b>${db.blotter.filter(b => b.status === 'Pending').length}</b><span>Pending blotter cases</span></div>
+    <div class="stat"><b>${db.certs.filter(x => x.date.startsWith(monthStart)).length}</b><span>Certificates this month</span></div></div>
+    ${bars('Residents per purok', puroks().map(p => [p, c(r => r.purok === p)]))}
+    ${bars('Age groups', [['0–17', c(r => a(r) !== '' && a(r) < 18)], ['18–59', c(r => a(r) !== '' && a(r) >= 18 && a(r) < 60)], ['60+', c(r => a(r) !== '' && a(r) >= 60)]])}`);
+};
+
+/* ---- Residents ---- */
+const SECTORS = ['None', 'PWD', 'Solo Parent', '4Ps Beneficiary', 'Indigent', 'Senior Citizen (registered)'];
+function resFields(){
+  return [
+    {key:'first', label:'First name', req:1}, {key:'middle', label:'Middle name'},
+    {key:'last', label:'Last name', req:1}, {key:'suffix', label:'Suffix (Jr., III)'},
+    {key:'sex', label:'Sex', type:'select', options:['Male','Female'], req:1}, {key:'birth', label:'Birthdate', type:'date', req:1},
+    {key:'civil', label:'Civil status', type:'select', options:['Single','Married','Widowed','Separated']},
+    {key:'purok', label:'Purok', type:'select', options:puroks(), req:1},
+    {key:'hh', label:'Household', type:'select', options:() => [['', '— none —'], ...db.households.map(h => [h.id, hhLabel(h)])]},
+    {key:'occ', label:'Occupation'}, {key:'contact', label:'Contact no.'},
+    {key:'voter', label:'Registered voter', type:'select', options:['No','Yes']},
+    {key:'sector', label:'Special sector', type:'select', options:SECTORS},
+    {key:'addr', label:'Address / notes', wide:1}
+  ];
+}
+V.residents = function(){
+  shell('Residents', `<button class="btn" onclick="resForm()">+ Add resident</button>`,
+    sb() + purokSel() + `<select onchange="state.f2=this.value;draw()"><option value="">All sexes</option><option>Male</option><option>Female</option></select>`,
+    () => {
+      const rows = db.residents.filter(r => match(state.q, fullName(r), r.code, r.occ, r.contact) && (!state.f1 || r.purok === state.f1) && (!state.f2 || r.sex === state.f2))
+        .sort((x, y) => listName(x).localeCompare(listName(y)))
+        .map(r => [r.code, esc(listName(r)), r.sex, age(r.birth), esc(r.purok), esc(r.civil), r.sector && r.sector !== 'None' ? `<span class="tag">${esc(r.sector)}</span>` : '',
+          `<button class="btn sm ghost" onclick="resView('${r.id}')">View</button><button class="btn sm" onclick="resForm('${r.id}')">Edit</button>` + (isAdmin() ? `<button class="btn sm danger" onclick="del('residents','${r.id}','${esc(listName(r)).replace(/'/g, '')}')">Del</button>` : '')]);
+      return table(['ID', 'Name', 'Sex', 'Age', 'Purok', 'Civil', 'Sector', ''], rows);
+    });
+};
+function resForm(id){
+  const r = id ? resById(id) : {};
+  openForm(id ? 'Edit resident' : 'Add resident', resFields(), r, o => {
+    const dup = db.residents.find(x => x.id !== id && x.first.toLowerCase() === o.first.toLowerCase() && x.last.toLowerCase() === o.last.toLowerCase() && x.birth === o.birth);
+    if (dup){ toast('A resident with same name and birthdate already exists'); return false; }
+    if (id){ Object.assign(r, o); logAct('Edited resident ' + r.code); }
+    else { db.seq.res++; const n = {id: uid(), code: 'RES-' + pad(db.seq.res), ...o}; db.residents.push(n); logAct('Added resident ' + n.code); }
+    save(); toast('Saved'); render();
+  });
+}
+function resView(id){
+  const r = resById(id), h = db.households.find(x => x.id === r.hh);
+  const certs = db.certs.filter(c => c.res === id);
+  $('#modal').innerHTML = `<div class="modal-bg"><div class="modal"><h3>${esc(fullName(r))}</h3>
+    <p>${r.code} · ${r.sex} · ${age(r.birth)} yrs (${fmt(r.birth)})<br>${esc(r.civil)} · ${esc(r.purok)}<br>Household: ${h ? esc(hhLabel(h)) : '—'}<br>
+    Occupation: ${esc(r.occ) || '—'} · Contact: ${esc(r.contact) || '—'}<br>Voter: ${r.voter} · Sector: ${esc(r.sector || 'None')}<br>Address/notes: ${esc(r.addr) || '—'}</p>
+    <b>Certificates issued</b>${certs.length ? '<ul>' + certs.map(c => `<li>${c.no} – ${esc(c.type)} (${fmt(c.date)})</li>`).join('') + '</ul>' : '<p style="color:var(--mut)">None.</p>'}
+    <div class="actions"><button class="btn" onclick="closeModal()">Close</button></div></div></div>`;
+}
+
+/* ---- Households ---- */
+V.households = function(){
+  shell('Households', `<button class="btn" onclick="hhForm()">+ Add household</button>`, sb() + purokSel(), () => {
+    const rows = db.households.filter(h => match(state.q, h.code, h.head ? fullName(resById(h.head)) : '', h.addr) && (!state.f1 || h.purok === state.f1))
+      .map(h => [h.code, h.head ? esc(listName(resById(h.head))) : '—', esc(h.purok), esc(h.addr), db.residents.filter(r => r.hh === h.id).length,
+        `<button class="btn sm" onclick="hhForm('${h.id}')">Edit</button>` + (isAdmin() ? `<button class="btn sm danger" onclick="del('households','${h.id}','${h.code}')">Del</button>` : '')]);
+    return table(['Code', 'Head', 'Purok', 'Address', 'Members', ''], rows);
+  });
+};
+function hhForm(id){
+  const h = id ? db.households.find(x => x.id === id) : {};
+  openForm(id ? 'Edit household' : 'Add household', [
+    {key:'head', label:'Head of household', type:'select', options:() => [['', '— none —'], ...db.residents.map(r => [r.id, listName(r)])]},
+    {key:'purok', label:'Purok', type:'select', options:puroks(), req:1},
+    {key:'addr', label:'Address / landmark', wide:1}
+  ], h, o => {
+    if (id) Object.assign(h, o);
+    else { db.seq.hh++; db.households.push({id: uid(), code: 'HH-' + pad(db.seq.hh), ...o}); }
+    save(); logAct((id ? 'Edited' : 'Added') + ' household'); toast('Saved'); render();
+  });
+}
+
+/* ---- Certificates ---- */
+const CTYPES = ['Barangay Clearance', 'Certificate of Residency', 'Certificate of Indigency'];
+V.certificates = function(){
+  shell('Certificates', `<button class="btn" onclick="certForm()">+ Issue certificate</button>`, sb(), () => {
+    const rows = db.certs.filter(c => match(state.q, c.no, c.type, c.purpose, listName(resById(c.res)))).sort((a, b) => b.no.localeCompare(a.no))
+      .map(c => [c.no, esc(listName(resById(c.res))), esc(c.type), esc(c.purpose), fmt(c.date), esc(c.or || '—'), c.fee ? '₱' + c.fee : '—',
+        `<button class="btn sm" onclick="certPrint('${c.id}')">View / Print</button>`]);
+    return table(['Control no.', 'Resident', 'Type', 'Purpose', 'Date', 'OR no.', 'Fee', ''], rows);
+  });
+};
+function certForm(){
+  if (!db.residents.length) return toast('Add a resident first');
+  openForm('Issue certificate', [
+    {key:'res', label:'Resident', type:'select', options:() => db.residents.map(r => [r.id, listName(r) + ' (' + r.code + ')']), req:1, wide:1},
+    {key:'type', label:'Type', type:'select', options:CTYPES, req:1},
+    {key:'purpose', label:'Purpose', req:1},
+    {key:'or', label:'OR number'}, {key:'fee', label:'Fee (₱)'}
+  ], {fee: db.settings.fee}, o => {
+    db.seq.cert++;
+    const c = {id: uid(), no: new Date().getFullYear() + '-' + pad(db.seq.cert), date: today(), by: user.name, ...o};
+    db.certs.push(c); save(); logAct('Issued ' + c.type + ' ' + c.no); setTimeout(() => certPrint(c.id), 0);
+  });
+}
+function certPrint(id){
+  const c = db.certs.find(x => x.id === id), r = resById(c.res), s = db.settings;
+  const cap = (db.officials.find(o => o.position === 'Punong Barangay') || {}).name || '______________________';
+  const who = `<b>${esc(fullName(r).toUpperCase())}</b>, ${age(r.birth)} years old, ${esc(r.civil).toLowerCase()}`;
+  const place = `${esc(r.purok)}, Barangay ${esc(s.barangay)}, ${esc(s.municipality)}, ${esc(s.province)}`;
+  const body = {
+    'Barangay Clearance': `This is to certify that ${who}, a resident of ${place}, is known to me to be of good moral character and has no derogatory record on file in this barangay.`,
+    'Certificate of Residency': `This is to certify that ${who}, is a bonafide resident of ${place}.`,
+    'Certificate of Indigency': `This is to certify that ${who}, a resident of ${place}, belongs to the indigent families of this barangay.`
+  }[c.type];
+  const html = `<div class="cert"><div class="hd">Republic of the Philippines<br>Province of ${esc(s.province)}<br>Municipality of ${esc(s.municipality)}<br><b>BARANGAY ${esc(s.barangay.toUpperCase())}</b><br>OFFICE OF THE PUNONG BARANGAY</div>
+    <h1>${esc(c.type.toUpperCase())}</h1>
+    <p>TO WHOM IT MAY CONCERN:</p><p>${body}</p>
+    <p>This certification is issued upon the request of the above-named person for <b>${esc(c.purpose)}</b>.</p>
+    <p>Issued this ${fmt(c.date)} at Barangay ${esc(s.barangay)}, ${esc(s.municipality)}, ${esc(s.province)}.</p>
+    <div class="sg"><b>${esc(cap)}</b><br>Punong Barangay</div>
+    <div class="ft">Control No.: ${c.no}<br>OR No.: ${esc(c.or) || '—'}${c.fee ? ' · Amount: ₱' + esc(c.fee) : ''}<br>Not valid without the barangay dry seal.</div></div>`;
+  $('#printArea').innerHTML = html;
+  $('#modal').innerHTML = `<div class="modal-bg"><div class="modal" style="max-width:760px">${html}
+    <div class="actions"><button class="btn ghost" onclick="closeModal()">Close</button><button class="btn" onclick="window.print()">Print</button></div></div></div>`;
+}
+
+/* ---- Blotter ---- */
+V.blotter = function(){
+  shell('Blotter', `<button class="btn" onclick="blotForm()">+ New entry</button>`,
+    sb() + `<select onchange="state.f1=this.value;draw()"><option value="">All status</option><option>Pending</option><option>Settled</option><option>Referred</option></select>`, () => {
+      const rows = db.blotter.filter(b => match(state.q, b.no, b.comp, b.resp, b.type, b.place) && (!state.f1 || b.status === state.f1)).sort((a, b) => b.no.localeCompare(a.no))
+        .map(b => [b.no, fmt(b.date), esc(b.comp), esc(b.resp), esc(b.type), `<span class="tag ${b.status === 'Pending' ? 'p' : b.status === 'Referred' ? 'r' : ''}">${b.status}</span>`,
+          `<button class="btn sm ghost" onclick="blotView('${b.id}')">View</button><button class="btn sm" onclick="blotForm('${b.id}')">Edit</button>` + (isAdmin() ? `<button class="btn sm danger" onclick="del('blotter','${b.id}','${b.no}')">Del</button>` : '')]);
+      return table(['Case no.', 'Date', 'Complainant', 'Respondent', 'Incident', 'Status', ''], rows);
+    });
+};
+function blotForm(id){
+  const b = id ? db.blotter.find(x => x.id === id) : {date: today(), status: 'Pending'};
+  openForm(id ? 'Edit blotter entry' : 'New blotter entry', [
+    {key:'date', label:'Incident date', type:'date', req:1}, {key:'type', label:'Incident type (e.g. Dispute, Theft)', req:1},
+    {key:'comp', label:'Complainant', req:1}, {key:'resp', label:'Respondent', req:1},
+    {key:'place', label:'Place of incident'}, {key:'status', label:'Status', type:'select', options:['Pending', 'Settled', 'Referred']},
+    {key:'details', label:'Details', type:'textarea', wide:1}, {key:'action', label:'Action taken / settlement', type:'textarea', wide:1}
+  ], b, o => {
+    if (id) Object.assign(b, o);
+    else { db.seq.blot++; db.blotter.push({id: uid(), no: new Date().getFullYear() + '-B' + pad(db.seq.blot), ...o}); }
+    save(); logAct((id ? 'Edited' : 'Added') + ' blotter entry'); toast('Saved'); render();
+  });
+}
+function blotView(id){
+  const b = db.blotter.find(x => x.id === id);
+  $('#modal').innerHTML = `<div class="modal-bg"><div class="modal"><h3>Case ${b.no}</h3><p><b>${esc(b.type)}</b> · ${fmt(b.date)} · ${esc(b.place) || '—'}<br>
+    Complainant: ${esc(b.comp)}<br>Respondent: ${esc(b.resp)}<br>Status: ${b.status}</p>
+    <b>Details</b><p>${esc(b.details) || '—'}</p><b>Action taken</b><p>${esc(b.action) || '—'}</p>
+    <div class="actions"><button class="btn" onclick="closeModal()">Close</button></div></div></div>`;
+}
+
+/* ---- Officials ---- */
+V.officials = function(){
+  shell('Barangay Officials', isAdmin() ? `<button class="btn" onclick="offForm()">+ Add</button>` : '', '', () =>
+    table(['Position', 'Name', 'Term', 'Contact', ''], db.officials.map(o => [esc(o.position), esc(o.name) || '<i style="color:var(--mut)">not set</i>', esc(o.term), esc(o.contact),
+      isAdmin() ? `<button class="btn sm" onclick="offForm('${o.id}')">Edit</button><button class="btn sm danger" onclick="del('officials','${o.id}','${esc(o.position)}')">Del</button>` : ''])));
+};
+function offForm(id){
+  const o0 = id ? db.officials.find(x => x.id === id) : {};
+  openForm(id ? 'Edit official' : 'Add official', [
+    {key:'position', label:'Position', req:1}, {key:'name', label:'Full name'}, {key:'term', label:'Term (e.g. 2023–2026)'}, {key:'contact', label:'Contact no.'}
+  ], o0, o => { if (id) Object.assign(o0, o); else db.officials.push({id: uid(), ...o}); save(); logAct('Updated officials'); toast('Saved'); render(); });
+}
+
+function download(name, text, type){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---- Settings & Backup (admin) ---- */
+V.settings = function(){
+  const s = db.settings;
+  setMain(`<h3 class="pt">Settings & Backup</h3><div class="card"><form id="sf"><div class="grid">
+    <label>Barangay<input name="barangay" value="${esc(s.barangay)}" required></label><label>Municipality<input name="municipality" value="${esc(s.municipality)}" required></label>
+    <label>Province<input name="province" value="${esc(s.province)}" required></label><label>Default certificate fee (₱)<input name="fee" value="${esc(s.fee)}"></label>
+    <label class="wide">Puroks (comma-separated)<input name="puroks" value="${esc(s.puroks)}" required></label></div>
+    <div class="actions"><button class="btn">Save settings</button></div></form></div>
+    <div class="card"><b>Backup & restore</b><p style="color:var(--mut)">Data is stored in this browser only. Export a backup regularly and keep a copy outside the device.</p>
+    <button class="btn" onclick="download('umangay-backup-'+today()+'.json',JSON.stringify(db),'application/json')">Export backup (JSON)</button>
+    <label style="margin-top:12px">Restore from backup file<input type="file" accept=".json" onchange="restore(this.files[0])"></label></div>
+    <div class="card"><b>Danger zone</b><p style="color:var(--mut)">Erases all records and resets accounts to defaults.</p><button class="btn danger" onclick="wipe()">Erase all data</button></div>`);
+  $('#sf').onsubmit = e => { e.preventDefault(); const f = e.target; ['barangay', 'municipality', 'province', 'fee', 'puroks'].forEach(k => s[k] = f.elements[k].value.trim()); save(); logAct('Updated settings'); toast('Saved'); render(); };
+};
+function restore(file){
+  if (!file) return; const rd = new FileReader();
+  rd.onload = () => { try { const d = JSON.parse(rd.result); if (!d.users || !d.residents) throw 0; if (!confirm('Replace ALL current data with this backup?')) return; db = d; save(); user = db.users.find(u => u.id === user.id) || null; toast('Restored'); render(); } catch(e){ toast('Invalid backup file'); } };
+  rd.readAsText(file);
+}
+function wipe(){
+  if (!confirm('Erase ALL data? This cannot be undone.')) return;
+  if (prompt('Type ERASE to confirm') !== 'ERASE') return;
+  db = seed(); save(); user = null; try { sessionStorage.clear(); } catch(e){} render();
+}
+
+render();
+</script>
+</body>
+</html>
